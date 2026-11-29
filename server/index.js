@@ -8,29 +8,30 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3001;
 
 const MAX_NOTES_CHARS = 20000;
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB
-const ALLOWED_MIME = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'];
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const ALLOWED_MIME = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
 const DIFFICULTIES = ['easy', 'medium', 'hard', 'mixed'];
+const MAX_AVOID = 30;
 
-// Base64 makes images ~33% larger, so allow a bit more than MAX_IMAGE_BYTES.
-app.use(express.json({ limit: '12mb' }));
+// Base64 makes files ~33% larger, so allow more than MAX_FILE_BYTES.
+app.use(express.json({ limit: '15mb' }));
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, model: MODEL, keyConfigured: Boolean(process.env.GEMINI_API_KEY) });
 });
 
 function validate(body) {
-  const { notes = '', image, numQuestions = 5, difficulty = 'mixed' } = body ?? {};
+  const { notes = '', file, numQuestions = 5, difficulty = 'mixed', avoid = [] } = body ?? {};
   if (typeof notes !== 'string') return { error: 'Notes must be text.' };
-  if (!notes.trim() && !image) return { error: 'Add some notes or upload a photo of your notes.' };
-  if (notes.length > MAX_NOTES_CHARS) return { error: `Notes are too long (max ${MAX_NOTES_CHARS} characters).` };
+  if (!notes.trim() && !file) return { error: 'Add some notes, a photo or a PDF first.' };
+  if (notes.length > MAX_NOTES_CHARS) return { error: `Notes are too long (max ${MAX_NOTES_CHARS.toLocaleString()} characters).` };
 
-  if (image) {
-    if (typeof image.data !== 'string' || !ALLOWED_MIME.includes(image.mimeType)) {
-      return { error: 'Image must be PNG, JPEG, WEBP or HEIC.' };
+  if (file) {
+    if (typeof file.data !== 'string' || !ALLOWED_MIME.includes(file.mimeType)) {
+      return { error: 'Use a PNG, JPEG, WEBP or HEIC photo, or a PDF.' };
     }
-    if (Buffer.byteLength(image.data, 'base64') > MAX_IMAGE_BYTES) {
-      return { error: 'Image is too large (max 8 MB).' };
+    if (Buffer.byteLength(file.data, 'base64') > MAX_FILE_BYTES) {
+      return { error: 'That file is too large (max 10 MB).' };
     }
   }
 
@@ -38,7 +39,11 @@ function validate(body) {
   if (!Number.isInteger(n) || n < 3 || n > 10) return { error: 'Number of questions must be between 3 and 10.' };
   if (!DIFFICULTIES.includes(difficulty)) return { error: 'Invalid difficulty.' };
 
-  return { value: { notes, image, numQuestions: n, difficulty } };
+  if (!Array.isArray(avoid) || avoid.length > MAX_AVOID || avoid.some((q) => typeof q !== 'string' || q.length > 500)) {
+    return { error: 'Invalid list of previous questions.' };
+  }
+
+  return { value: { notes, file, numQuestions: n, difficulty, avoid } };
 }
 
 // Streams the model's JSON output as plain text so the UI can show it live.
@@ -69,11 +74,11 @@ app.post('/api/quiz', async (req, res) => {
 function friendlyError(err) {
   const msg = String(err?.message || err);
   if (msg.includes('GEMINI_API_KEY')) return msg;
-  if (/API key not valid|PERMISSION_DENIED|401|403/i.test(msg)) return 'The Gemini API key is invalid or not allowed.';
-  if (/RESOURCE_EXHAUSTED|429|quota/i.test(msg)) return 'Rate limit reached. Wait a minute and try again.';
-  if (/UNAVAILABLE|503|high demand|overloaded/i.test(msg)) return 'Gemini is busy right now. Wait a moment and try again.';
-  if (/safety/i.test(msg)) return msg;
-  return 'The AI service failed to generate a quiz. Please try again.';
+  if (/API key not valid|PERMISSION_DENIED|401|403/i.test(msg)) return "QuizForge can't connect right now (server key problem). Please tell the site owner.";
+  if (/RESOURCE_EXHAUSTED|429|quota/i.test(msg)) return 'Too many quizzes at once. Wait a minute and try again.';
+  if (/UNAVAILABLE|503|high demand|overloaded/i.test(msg)) return 'QuizForge is busy right now. Wait a moment and try again.';
+  if (/safety/i.test(msg)) return "These notes can't be used. Try different notes.";
+  return "Something went wrong while building your quiz. Please try again.";
 }
 
 // In production, serve the built React app.

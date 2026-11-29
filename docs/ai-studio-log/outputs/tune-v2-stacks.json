@@ -1,0 +1,121 @@
+{
+  "status": "ok",
+  "reason": "Successfully processed the lecture notes on Stacks and Queues to create a 5-question mixed-difficulty practice quiz.",
+  "topic": "Stacks and Queues",
+  "subject": "Computer Science",
+  "readability": "clear",
+  "key_concepts": [
+    "LIFO and FIFO data structures",
+    "Stack operations (push, pop, peek)",
+    "Queue operations (enqueue, dequeue)",
+    "Circular queue wrap-around",
+    "Time complexity of stack and queue operations"
+  ],
+  "questions": [
+    {
+      "question_text": "Which principle describes how a Stack operates?",
+      "choices": [
+        "FIFO (first in, first out)",
+        "LIFO (last in, first out)",
+        "FILO (first in, last out)",
+        "LILO (last in, last out)"
+      ],
+      "correct_index": 1,
+      "explanation_steps": [
+        "Recall the definition of a stack from the notes.",
+        "A stack follows the LIFO principle, meaning the last element added is the first one to be removed."
+      ],
+      "wrong_choice_reasons": [
+        "This describes a Queue, not a Stack.",
+        "",
+        "This is an incorrect acronym variation not supported by the notes.",
+        "This is an incorrect acronym not mentioned in the notes."
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "question_text": "What happens if you attempt a pop operation on an empty stack?",
+      "choices": [
+        "Overflow",
+        "Underflow",
+        "The stack capacity doubles",
+        "It returns null without error"
+      ],
+      "correct_index": 1,
+      "explanation_steps": [
+        "Look at the notes regarding stack errors.",
+        "The notes explicitly state that pop on an empty stack results in underflow."
+      ],
+      "wrong_choice_reasons": [
+        "Overflow occurs when adding to a full structure, not popping an empty stack.",
+        "",
+        "The notes do not state that the stack capacity doubles.",
+        "The notes specifically define this condition as underflow."
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question_text": "In a Circular Queue, what happens to the rear pointer when it reaches the end of the array?",
+      "choices": [
+        "It stays at the end and causes overflow",
+        "It wraps to index 0, reusing freed slots",
+        "The array is automatically resized",
+        "It throws an underflow exception"
+      ],
+      "correct_index": 1,
+      "explanation_steps": [
+        "Review the section on circular queues in the notes.",
+        "The notes state that rear wraps to index 0 when it reaches the end of the array, which allows for reusing freed slots."
+      ],
+      "wrong_choice_reasons": [
+        "The rear pointer wraps around instead of staying at the end.",
+        "",
+        "The notes do not mention automatic array resizing.",
+        "Reaching the end of a circular queue array triggers a wrap-around, not underflow."
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question_text": "What is the time complexity for push, pop, enqueue, and dequeue operations according to the notes?",
+      "choices": [
+        "O(n)",
+        "O(log n)",
+        "O(1)",
+        "O(n^2)"
+      ],
+      "correct_index": 2,
+      "explanation_steps": [
+        "Check the final bullet point of the lecture notes.",
+        "The notes explicitly state that all push, pop, enqueue, and dequeue operations are O(1)."
+      ],
+      "wrong_choice_reasons": [
+        "O(n) is linear time, which is incorrect for these basic operations.",
+        "O(log n) is logarithmic time, not stated for these operations.",
+        "",
+        "O(n^2) is quadratic time and not mentioned in the notes."
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "question_text": "Which of the following is specifically listed in the notes as an application or use case for Stacks?",
+      "choices": [
+        "Breadth-first search traversal",
+        "Checking balanced parentheses",
+        "Printer job scheduling",
+        "CPU task scheduling in a round-robin format"
+      ],
+      "correct_index": 1,
+      "explanation_steps": [
+        "Locate the 'Uses' section under Stack in the lecture notes.",
+        "The notes list undo in editors, function call stack, and checking balanced parentheses as stack uses."
+      ],
+      "wrong_choice_reasons": [
+        "Breadth-first search is typically associated with queues, not listed as a stack use in these notes.",
+        "",
+        "Printer job scheduling is a typical queue application, not listed under stacks.",
+        "Task scheduling is not listed as a stack use in the notes."
+      ],
+      "difficulty": "hard"
+    }
+  ]
+}

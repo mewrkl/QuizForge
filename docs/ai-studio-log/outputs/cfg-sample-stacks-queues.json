@@ -1,0 +1,121 @@
+{
+  "status": "ok",
+  "reason": "Successfully processed the provided lecture notes on stacks and queues.",
+  "topic": "Stacks and Queues",
+  "subject": "Computer Science",
+  "readability": "clear",
+  "key_concepts": [
+    "LIFO and FIFO data structures",
+    "Stack operations (push, pop, peek)",
+    "Queue operations (enqueue, dequeue)",
+    "Circular queue implementation",
+    "Time complexity of basic operations"
+  ],
+  "questions": [
+    {
+      "question_text": "What is the primary ordering principle of a Stack data structure?",
+      "choices": [
+        "First in, first out (FIFO)",
+        "Last in, first out (LIFO)",
+        "Random access order",
+        "Sorted numerical order"
+      ],
+      "correct_index": 1,
+      "explanation_steps": [
+        "Recall the definition of a stack from the notes.",
+        "A stack operates on a LIFO basis, meaning the last element added is the first one to be removed."
+      ],
+      "wrong_choice_reasons": [
+        "This describes a queue, not a stack.",
+        "",
+        "Stacks do not provide random access.",
+        "Sorting is not the intrinsic ordering principle of a stack."
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "question_text": "What occurs if you attempt to perform a pop operation on an empty stack?",
+      "choices": [
+        "Overflow",
+        "Underflow",
+        "The stack resets to zero",
+        "Nothing happens"
+      ],
+      "correct_index": 1,
+      "explanation_steps": [
+        "Check the notes regarding stack operations.",
+        "The notes explicitly state that pop on an empty stack results in underflow."
+      ],
+      "wrong_choice_reasons": [
+        "Overflow happens when adding to a full capacity structure, not popping an empty one.",
+        "",
+        "The notes do not mention resetting to zero.",
+        "An error condition like underflow occurs, it does not just ignore the action."
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question_text": "Which of the following is listed as a specific use case for stacks?",
+      "choices": [
+        "Task scheduling in an operating system",
+        "Printer queue management",
+        "Checking balanced parentheses",
+        "Breadth-first search traversal"
+      ],
+      "correct_index": 2,
+      "explanation_steps": [
+        "Review the uses of stacks provided in the lecture notes.",
+        "The notes list undo in editors, function call stacks, and checking balanced parentheses as uses for stacks."
+      ],
+      "wrong_choice_reasons": [
+        "Task scheduling typically relies on queues.",
+        "Printer queues use queue structures.",
+        "",
+        "Breadth-first search typically uses a queue."
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "question_text": "How does a circular queue handle reaching the end of the array?",
+      "choices": [
+        "It dynamically resizes the array to be twice as large.",
+        "It throws an immediate overflow error.",
+        "The rear wraps to index 0 to reuse freed slots.",
+        "It shifts all existing elements down by one index."
+      ],
+      "correct_index": 2,
+      "explanation_steps": [
+        "Look at the section describing circular queues in the notes.",
+        "The notes state that rear wraps to index 0 when it reaches the end of the array, reusing freed slots."
+      ],
+      "wrong_choice_reasons": [
+        "Dynamic resizing is not mentioned in the notes for circular queues.",
+        "Wrapping avoids premature overflow when slots are freed.",
+        "",
+        "Wrapping to index 0 is used instead of shifting all elements."
+      ],
+      "difficulty": "hard"
+    },
+    {
+      "question_text": "What is the time complexity of push, pop, enqueue, and dequeue operations according to the notes?",
+      "choices": [
+        "O(1)",
+        "O(n)",
+        "O(log n)",
+        "O(n^2)"
+      ],
+      "correct_index": 0,
+      "explanation_steps": [
+        "Locate the final summary sentence in the lecture notes.",
+        "The notes explicitly state that all push, pop, enqueue, and dequeue operations are O(1)."
+      ],
+      "wrong_choice_reasons": [
+        "",
+        "O(n) is incorrect because basic stack and queue ends operations do not scale linearly with the total number of items.",
+        "O(log n) is typical for tree-based operations, not basic stack or queue methods.",
+        "O(n^2) is typical for nested loops, not these direct operations."
+      ],
+      "difficulty": "easy"
+    }
+  ]
+}

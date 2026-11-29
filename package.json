@@ -2,7 +2,7 @@
   "name": "quizforge",
   "version": "1.0.0",
   "private": true,
-  "description": "QuizForge: AI-powered STEM study buddy that turns lecture notes into practice quizzes (SDG 4: Quality Education). Powered by Google AI Studio / Gemini API.",
+  "description": "QuizForge: turns notes, photos of notes or PDF slides into practice quizzes with explanations (SDG 4: Quality Education). Built with Google AI Studio and the Gemini API.",
   "type": "module",
   "scripts": {
     "dev": "concurrently -n server,client -c blue,green \"npm:dev:server\" \"npm:dev:client\"",

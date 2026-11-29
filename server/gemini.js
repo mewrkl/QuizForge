@@ -2,7 +2,7 @@
 // The system instruction, JSON schema, parameters and safety settings below
 // mirror the configuration set up in Google AI Studio (see docs/REPORT.md).
 import { readFileSync } from 'node:fs';
-import { GoogleGenAI, HarmCategory, HarmBlockThreshold } from '@google/genai';
+import { GoogleGenAI, HarmCategory, HarmBlockThreshold, ThinkingLevel } from '@google/genai';
 
 const promptsDir = new URL('./prompts/', import.meta.url);
 const SYSTEM_INSTRUCTION = readFileSync(new URL('system-instruction.md', promptsDir), 'utf8');
@@ -11,10 +11,15 @@ const QUIZ_SCHEMA = JSON.parse(readFileSync(new URL('quiz.schema.json', promptsD
 export const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 // Parameter controls (Phase 2): low temperature for consistent, structured output.
+// Thinking level (Phase 5 tuning): MINIMAL and LOW still offered an equivalent of the
+// right answer as a wrong choice (e.g. FILO next to LIFO); MEDIUM fixed it in testing
+// for about 2 s more per quiz. See docs/ai-studio-log/p08-tuning-thinking-level.md.
+const THINKING_LEVEL = process.env.GEMINI_THINKING_LEVEL || 'MEDIUM';
 const GENERATION_CONFIG = {
   temperature: 0.3,
   topK: 40,
   topP: 0.95,
+  thinkingConfig: { thinkingLevel: ThinkingLevel[THINKING_LEVEL] ?? ThinkingLevel.MEDIUM },
 };
 
 // Safety thresholds (Phase 5): match the sliders configured in AI Studio.
@@ -35,26 +40,30 @@ function getClient() {
 }
 
 /**
- * Streams a quiz generated from lecture notes.
+ * Streams a quiz generated from study notes.
  * @param {object} input
- * @param {string} [input.notes] - Typed lecture notes.
- * @param {{data: string, mimeType: string}} [input.image] - Base64 photo of notes.
+ * @param {string} [input.notes] - Typed or pasted notes.
+ * @param {{data: string, mimeType: string}} [input.file] - Base64 photo of notes or PDF.
  * @param {number} input.numQuestions
  * @param {string} input.difficulty - easy | medium | hard | mixed
+ * @param {string[]} [input.avoid] - Questions the student already saw (for "new quiz from same notes").
  * @returns {AsyncGenerator<string>} chunks of JSON text as they arrive
  */
-export async function* streamQuiz({ notes, image, numQuestions, difficulty }) {
+export async function* streamQuiz({ notes, file, numQuestions, difficulty, avoid = [] }) {
   const parts = [];
-  if (image) parts.push({ inlineData: { data: image.data, mimeType: image.mimeType } });
-  parts.push({
-    text:
-      `Create a practice quiz with ${numQuestions} multiple-choice questions ` +
-      `at ${difficulty} difficulty from the following lecture notes` +
-      (image ? ' and the attached image of notes' : '') +
-      '.\n\n--- NOTES START ---\n' +
-      (notes?.trim() || '(no typed notes; use the image)') +
-      '\n--- NOTES END ---',
-  });
+  if (file) parts.push({ inlineData: { data: file.data, mimeType: file.mimeType } });
+  const source = file ? (file.mimeType === 'application/pdf' ? 'the attached PDF' : 'the attached photo of notes') : '';
+  let text =
+    `Create a practice quiz with ${numQuestions} multiple-choice questions ` +
+    `at ${difficulty} difficulty from ` +
+    (source && notes?.trim() ? `${source} and the following notes` : source || 'the following notes') +
+    '.';
+  if (notes?.trim()) text += '\n\n--- NOTES START ---\n' + notes.trim() + '\n--- NOTES END ---';
+  if (avoid.length) {
+    text += '\n\nThis is a new quiz from the same notes. Do not repeat these questions I already saw:\n' +
+      avoid.map((q) => `- ${q}`).join('\n');
+  }
+  parts.push({ text });
 
   const stream = await getClient().models.generateContentStream({
     model: MODEL,

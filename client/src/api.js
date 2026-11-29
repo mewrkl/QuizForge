@@ -1,9 +1,9 @@
 const ERROR_MARKER = '[[STREAM_ERROR]]';
 
 /**
- * Calls the backend and streams the model's JSON text.
- * @param {object} payload - { notes, image, numQuestions, difficulty }
- * @param {(fullText: string) => void} onChunk - called with the text so far
+ * Calls the backend and streams the quiz JSON text as it is written.
+ * @param {object} payload - { notes, file, numQuestions, difficulty, avoid }
+ * @param {(textSoFar: string) => void} onChunk - called with the text so far
  * @param {AbortSignal} signal
  * @returns {Promise<object>} the parsed quiz
  */
@@ -17,7 +17,8 @@ export async function generateQuiz(payload, onChunk, signal) {
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || `Request failed (${res.status}).`);
+    // Defense-in-depth: a proxy/network failure has no JSON body, so give a readable message.
+    throw new Error(body.error || "QuizForge couldn't reach the server. Check your connection and try again.");
   }
 
   const reader = res.body.getReader();
@@ -36,7 +37,7 @@ export async function generateQuiz(payload, onChunk, signal) {
   try {
     return JSON.parse(text);
   } catch {
-    throw new Error('The AI response was incomplete. Please try again.');
+    throw new Error('The quiz came back incomplete. Please try again.');
   }
 }
 
@@ -45,7 +46,7 @@ export function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve({ data: String(reader.result).split(',')[1], mimeType: file.type });
-    reader.onerror = () => reject(new Error('Could not read the image.'));
+    reader.onerror = () => reject(new Error('Could not read that file.'));
     reader.readAsDataURL(file);
   });
 }

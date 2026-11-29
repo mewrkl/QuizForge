@@ -1,5 +1,5 @@
-// Inline outline icons (1.5px stroke, currentColor), Lucide-style.
-function Icon({ size = 16, children, ...props }) {
+// Inline outline icons (currentColor), Lucide-style. No emoji in the UI.
+function Icon({ size = 18, strokeWidth = 2, children, ...props }) {
   return (
     <svg
       width={size}
@@ -7,10 +7,11 @@ function Icon({ size = 16, children, ...props }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      focusable="false"
       {...props}
     >
       {children}
@@ -19,14 +20,14 @@ function Icon({ size = 16, children, ...props }) {
 }
 
 export const LogoMark = (p) => (
-  <Icon size={20} {...p}>
-    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5.5A1.5 1.5 0 0 1 4 18.5z" />
-    <path d="m8.5 12 2.5 2.5 4.5-5" />
+  <Icon size={20} strokeWidth={2.25} {...p}>
+    <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
+    <path d="m9 12 2.2 2.2L15.5 10" />
   </Icon>
 );
 
 export const UploadIcon = (p) => (
-  <Icon size={20} {...p}>
+  <Icon size={24} {...p}>
     <path d="M12 15V4" />
     <path d="m7 9 5-5 5 5" />
     <path d="M20 15v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3" />
@@ -35,9 +36,17 @@ export const UploadIcon = (p) => (
 
 export const ImageIcon = (p) => (
   <Icon {...p}>
-    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <rect x="3" y="3" width="18" height="18" rx="3" />
     <circle cx="9" cy="9" r="2" />
     <path d="m21 15-3.5-3.5L8 21" />
+  </Icon>
+);
+
+export const FileIcon = (p) => (
+  <Icon {...p}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5" />
+    <path d="M9 13h6M9 17h4" />
   </Icon>
 );
 
@@ -69,15 +78,16 @@ export const RefreshIcon = (p) => (
   </Icon>
 );
 
-export const ChevronIcon = (p) => (
+export const PrintIcon = (p) => (
   <Icon {...p}>
-    <path d="m9 6 6 6-6 6" />
+    <path d="M7 9V3h10v6" />
+    <rect x="3" y="9" width="18" height="8" rx="2" />
+    <path d="M7 14h10v7H7z" />
   </Icon>
 );
 
-export const CodeIcon = (p) => (
+export const ChevronIcon = (p) => (
   <Icon {...p}>
-    <path d="m8 7-5 5 5 5" />
-    <path d="m16 7 5 5-5 5" />
+    <path d="m9 6 6 6-6 6" />
   </Icon>
 );

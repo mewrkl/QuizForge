@@ -5,3 +5,8 @@ dist/
 !.env.example
 .DS_Store
 *.log
+# Licensed web font files (Hurme Geometric Sans 2) must not be published.
+client/public/fonts/*.woff2
+client/public/fonts/*.woff
+# Student's own class photos/PDFs used for testing (not published)
+docs/test-files/
