@@ -1,4 +1,4 @@
-// Gemini API integration (Google AI Studio).
+﻿// Gemini API integration (Google AI Studio).
 // The system instruction, JSON schema, parameters and safety settings below
 // mirror the configuration set up in Google AI Studio (see docs/REPORT.md).
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ const promptsDir = new URL('./prompts/', import.meta.url);
 const SYSTEM_INSTRUCTION = readFileSync(new URL('system-instruction.md', promptsDir), 'utf8');
 const QUIZ_SCHEMA = JSON.parse(readFileSync(new URL('quiz.schema.json', promptsDir), 'utf8'));
 
-export const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+export const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 // Parameter controls (Phase 2): low temperature for consistent, structured output.
 const GENERATION_CONFIG = {
