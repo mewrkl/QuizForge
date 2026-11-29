@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["ok", "rejected"],
+      "description": "ok if a quiz was generated, rejected if the input was out of scope or unusable."
+    },
+    "rejection_reason": {
+      "type": "string",
+      "description": "Why the request was rejected or what was unreadable. Empty string when status is ok."
+    },
+    "topic": {
+      "type": "string",
+      "description": "Short title for the topic covered by the notes."
+    },
+    "subject_area": {
+      "type": "string",
+      "description": "STEM subject, e.g. Physics, Calculus, Organic Chemistry."
+    },
+    "input_quality": {
+      "type": "string",
+      "enum": ["clear", "partial", "unreadable"],
+      "description": "How readable and complete the provided notes were."
+    },
+    "key_concepts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "3-6 key concepts the student should remember."
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string" },
+          "choices": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "correct_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Index (0-3) of the correct choice."
+          },
+          "explanation_steps": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Step-by-step reasoning for the correct answer."
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": ["easy", "medium", "hard"]
+          }
+        },
+        "required": ["question", "choices", "correct_index", "explanation_steps", "difficulty"]
+      }
+    }
+  },
+  "required": ["status", "rejection_reason", "topic", "subject_area", "input_quality", "key_concepts", "questions"]
+}
