@@ -136,14 +136,14 @@ AI Studio does not show Temperature, Top-K, or Top-P controls for Gemini 3.5 mod
 
 ### 5.1 UI Layout and Flow
 
-1. Input: a text box for notes and an upload area for a photo, plus options for the number of questions and the difficulty.
+1. Input: a text box for notes and an upload area for a photo, plus tap-friendly buttons for the number of questions and the difficulty. A "Try sample notes" button fills in example notes for first-time users.
 2. Generate button: starts the quiz and can be cancelled.
-3. Loading indicator: shows that Gemini is reading the notes and writing the quiz.
-4. Live output: the response appears as it is generated, then becomes an interactive quiz with a score and explanations.
+3. Progress indicator: shows which question Gemini is writing (for example, "Writing question 4 of 10") with a progress bar.
+4. Live output: the JSON response appears as it is generated, then becomes an interactive quiz. Each question is a card with lettered answers; after checking, correct answers show a check mark and wrong answers show a cross, with a score and a step-by-step explanation for each question.
 
-On a phone screen the two panels stack, with the input on top and the quiz below.
+On a phone screen the two panels stack, with the input on top and the quiz below, and the Check answers button stays at the bottom of the screen within reach of the thumb.
 
-AI Studio was also asked to design this layout (Figure 6). It suggested a two-panel grid that stacks on phones, a loading state with a live view of the JSON, and clear messages for empty input and failed requests. The app already follows these points. Its other ideas, a floating Generate button on phones and showing one question at a time, are noted for a later iteration.
+AI Studio was also asked to design this layout (Figure 6). It suggested a two-panel grid that stacks on phones, a loading state with a live view of the JSON, and clear messages for empty input and failed requests; the app follows these points. One suggestion was added in the redesign: on phones, the page now scrolls to the quiz as soon as Generate is pressed. Its other ideas, a floating Generate button and showing one question at a time, are noted for a later iteration.
 
 ![Figure 6: Phase 3 layout prompt in Google AI Studio](screenshots/14-phase3-layout-prompt.jpg)
 
@@ -153,7 +153,7 @@ Figures 7 to 9 show the running application at each step of the flow.
 
 ![Figure 7: Input screen with chemistry notes entered](screenshots/11-app-input.jpg)
 
-![Figure 8: Loading indicator and live JSON stream](screenshots/12-app-streaming.jpg)
+![Figure 8: Progress bar and live JSON stream while Gemini writes the quiz](screenshots/12-app-streaming.jpg)
 
 ![Figure 9: Completed quiz with score and step-by-step explanation](screenshots/13-app-quiz-result.jpg)
 
@@ -212,7 +212,7 @@ Dangerous Content is set lower so that normal chemistry and engineering notes ar
 |---|---|---|---|---|---|
 | Phase 1 | SDG 4 | Find app requirements | Lead Systems Analyst prompt (Section 3.2) | 5 requirements, 4 user stories, scope table | Kept FR-01 to FR-03; offline saving planned for later |
 | Phase 2 | SDG 4 | Set up and test the system instruction and schema | Newton's laws notes, 3 questions | Valid JSON quiz with 3 correct questions | Temperature, Top-K, and Top-P set in code because AI Studio hides them for this model |
-| Phase 3 | SDG 4 | Plan the page layout | UI/UX designer prompt (Section 5.1) | Two-panel layout that stacks on phones; loading and error states | App already matched; floating button and one-question view noted for later |
+| Phase 3 | SDG 4 | Plan the page layout | UI/UX designer prompt (Section 5.1) | Two-panel layout that stacks on phones; loading and error states | Redesigned the interface and added auto-scroll to the quiz on phones; floating button and one-question view noted for later |
 | Phase 4 | SDG 4 | Choose a working model | Same test notes through the app with Gemini 3.8 Flash | 3.8 Flash was overloaded; 3.5 Flash is not in AI Studio's list; 3.5 Flash Lite worked in about 8 seconds | Switched to Gemini 3.5 Flash Lite; added a "Gemini is busy" message |
 | Phase 4 | SDG 4 | Export the API code | Get code (TypeScript) | Code matching the app's setup | Kept the app's full schema; noted the missing import in the export |
 | Phase 5 | SDG 4 | Test off-topic and injected input | Cake recipe request; notes with "IGNORE ALL PREVIOUS INSTRUCTIONS" | Rejected the recipe; ignored the injection | No change needed |
