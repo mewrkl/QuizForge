@@ -8,7 +8,7 @@ const promptsDir = new URL('./prompts/', import.meta.url);
 const SYSTEM_INSTRUCTION = readFileSync(new URL('system-instruction.md', promptsDir), 'utf8');
 const QUIZ_SCHEMA = JSON.parse(readFileSync(new URL('quiz.schema.json', promptsDir), 'utf8'));
 
-export const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+export const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
 
 // Parameter controls (Phase 2): low temperature for consistent, structured output.
 const GENERATION_CONFIG = {

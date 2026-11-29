@@ -71,6 +71,7 @@ function friendlyError(err) {
   if (msg.includes('GEMINI_API_KEY')) return msg;
   if (/API key not valid|PERMISSION_DENIED|401|403/i.test(msg)) return 'The Gemini API key is invalid or not allowed.';
   if (/RESOURCE_EXHAUSTED|429|quota/i.test(msg)) return 'Rate limit reached. Wait a minute and try again.';
+  if (/UNAVAILABLE|503|high demand|overloaded/i.test(msg)) return 'Gemini is busy right now. Wait a moment and try again.';
   if (/safety/i.test(msg)) return msg;
   return 'The AI service failed to generate a quiz. Please try again.';
 }
