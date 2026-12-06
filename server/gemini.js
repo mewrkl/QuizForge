@@ -1,4 +1,4 @@
-﻿// Gemini API integration (Google AI Studio).
+// Gemini API integration (Google AI Studio).
 // The system instruction, JSON schema, parameters and safety settings below
 // mirror the configuration set up in Google AI Studio (see docs/documentation-draft.md).
 import { readFileSync } from 'node:fs';
@@ -9,6 +9,15 @@ const SYSTEM_INSTRUCTION = readFileSync(new URL('system-instruction.md', prompts
 const QUIZ_SCHEMA = JSON.parse(readFileSync(new URL('quiz.schema.json', promptsDir), 'utf8'));
 
 export const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+
+// When Gemini is overloaded it answers 503 or stalls for over a minute. Each attempt
+// gets FIRST_CHUNK_MS to start answering; if it fails or stalls before any text, the
+// next model in this list is tried (same instruction, schema and settings).
+const FALLBACK_MODELS = (process.env.GEMINI_FALLBACK_MODELS ?? 'gemini-3.1-flash-lite')
+  .split(',').map((m) => m.trim()).filter(Boolean);
+const ATTEMPTS = [...new Set([MODEL, ...FALLBACK_MODELS]), MODEL];
+const FIRST_CHUNK_MS = Number(process.env.GEMINI_FIRST_CHUNK_MS) || 20000;
+const RETRYABLE = /UNAVAILABLE|503|high demand|overloaded|RESOURCE_EXHAUSTED|429|500|INTERNAL|fetch failed|ECONNRESET/i;
 
 // Parameter controls (Phase 2): low temperature for consistent, structured output.
 // Thinking level (Phase 5 tuning): MINIMAL and LOW still offered an equivalent of the
@@ -65,29 +74,48 @@ export async function* streamQuiz({ notes, file, numQuestions, difficulty, avoid
   }
   parts.push({ text });
 
-  const stream = await getClient().models.generateContentStream({
-    model: MODEL,
-    contents: [{ role: 'user', parts }],
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      responseMimeType: 'application/json',
-      responseJsonSchema: QUIZ_SCHEMA,
-      safetySettings: SAFETY_SETTINGS,
-      ...GENERATION_CONFIG,
-    },
-  });
-
-  let gotText = false;
-  for await (const chunk of stream) {
-    const text = chunk.text;
-    if (text) {
-      gotText = true;
-      yield text;
-    }
-    const reason = chunk.candidates?.[0]?.finishReason;
-    if (reason === 'SAFETY' || reason === 'PROHIBITED_CONTENT') {
-      throw new Error('The request was blocked by the safety filters.');
+  const contents = [{ role: 'user', parts }];
+  for (let i = 0; i < ATTEMPTS.length; i++) {
+    const model = ATTEMPTS[i];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FIRST_CHUNK_MS);
+    let gotText = false;
+    try {
+      const stream = await getClient().models.generateContentStream({
+        model,
+        contents,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          responseMimeType: 'application/json',
+          responseJsonSchema: QUIZ_SCHEMA,
+          safetySettings: SAFETY_SETTINGS,
+          abortSignal: controller.signal,
+          ...GENERATION_CONFIG,
+        },
+      });
+      for await (const chunk of stream) {
+        const text = chunk.text;
+        if (text) {
+          if (!gotText) clearTimeout(timer);
+          gotText = true;
+          yield text;
+        }
+        const reason = chunk.candidates?.[0]?.finishReason;
+        if (reason === 'SAFETY' || reason === 'PROHIBITED_CONTENT') {
+          throw new Error('The request was blocked by the safety filters.');
+        }
+      }
+      if (!gotText) throw new Error('The model returned an empty response.');
+      return;
+    } catch (err) {
+      const stalled = controller.signal.aborted && !gotText;
+      const error = stalled ? new Error(`503 UNAVAILABLE: ${model} did not answer within ${FIRST_CHUNK_MS / 1000} s.`) : err;
+      // Once text has reached the student, switching models would corrupt the JSON.
+      const last = i === ATTEMPTS.length - 1;
+      if (gotText || last || !(stalled || RETRYABLE.test(String(err?.message || err)))) throw error;
+      console.warn(`Gemini ${model} failed (${String(error.message).slice(0, 120)}); trying ${ATTEMPTS[i + 1]}.`);
+    } finally {
+      clearTimeout(timer);
     }
   }
-  if (!gotText) throw new Error('The model returned an empty response.');
 }
