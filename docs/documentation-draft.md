@@ -18,7 +18,7 @@ Table 1. Project overview
 | Application Type | Web Application (React front end; Node.js and Express back end) |
 | AI Engine | Google AI Studio, Gemini API through the @google/genai Node.js SDK (model: gemini-3.5-flash-lite) |
 | Google AI Studio App | https://aistudio.google.com/apps/c053c54c-b37a-4e0b-a5de-b1a53a70ecbc |
-| Repository Link | https://github.com/mewrkl/OOP_FinalProject |
+| Repository Link | https://github.com/mewrkl/QuizForge |
 | Live App / Demo Build URL | [LIVE DEMO URL] |
 | Video Walkthrough & Technical Defense Link (5–7 Minutes) | [VIDEO LINK] |
 
