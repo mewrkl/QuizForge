@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertIcon, FileIcon, ImageIcon, UploadIcon, XIcon } from './icons.jsx';
 import RecentList from './RecentList.jsx';
 
-const MAX_FILE_MB = 10;
+// Photos are shrunk in the browser before upload, so they may start larger.
+// PDFs are sent as-is and must fit the hosting request limit (~4.5 MB after base64).
+const MAX_PHOTO_MB = 20;
+const MAX_PDF_MB = 3;
 const MAX_CHARS = 20000;
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'];
 const TABS = [
@@ -88,7 +91,7 @@ function Dropzone({ kind, file, onPick, onClear }) {
       <span className="dropzone-icon">{isPhoto ? <ImageIcon size={24} /> : <UploadIcon />}</span>
       <span className="dropzone-title">{isPhoto ? 'Add a photo of your notes' : 'Upload your slides or handout'}</span>
       <span className="dropzone-hint">
-        {isPhoto ? 'Handwritten notes, the board, or a slide' : 'PDF'} · up to {MAX_FILE_MB} MB
+        {isPhoto ? 'Handwritten notes, the board, or a slide' : 'PDF'} · up to {isPhoto ? MAX_PHOTO_MB : MAX_PDF_MB} MB
       </span>
     </label>
   );
@@ -108,7 +111,8 @@ export default function HomeScreen({ form, setForm, onSubmit, recent, onOpenRece
     if (!file) return;
     const okType = kind === 'photo' ? IMAGE_TYPES.includes(file.type) : file.type === 'application/pdf';
     if (!okType) return setError(kind === 'photo' ? 'Use a PNG, JPEG, WEBP or HEIC photo.' : 'Use a PDF file. For PowerPoint, save it as PDF first.');
-    if (file.size > MAX_FILE_MB * 1024 * 1024) return setError(`That file is ${formatSize(file.size)}. Use one under ${MAX_FILE_MB} MB.`);
+    const maxMb = kind === 'photo' ? MAX_PHOTO_MB : MAX_PDF_MB;
+    if (file.size > maxMb * 1024 * 1024) return setError(`That file is ${formatSize(file.size)}. Use one under ${maxMb} MB.`);
     update({ [kind]: file });
   }
 

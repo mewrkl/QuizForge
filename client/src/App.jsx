@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { generateQuiz, fileToBase64 } from './api.js';
+import { generateQuiz, prepareFile } from './api.js';
 import { loadRecent, saveRecent } from './lib/recent.js';
 import Header from './components/Header.jsx';
 import HomeScreen from './components/HomeScreen.jsx';
@@ -66,7 +66,7 @@ export default function App() {
     let file;
     if (tab !== 'text') {
       try {
-        file = await fileToBase64(tab === 'photo' ? photo : pdf);
+        file = await prepareFile(tab === 'photo' ? photo : pdf);
       } catch (err) {
         setNotice({ title: "Couldn't read that file", body: err.message });
         return;
