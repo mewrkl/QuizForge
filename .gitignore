@@ -10,3 +10,6 @@ client/public/fonts/*.woff2
 client/public/fonts/*.woff
 # Student's own class photos/PDFs used for testing (not published)
 docs/test-files/
+
+# Private defense notes (not published)
+docs/private/

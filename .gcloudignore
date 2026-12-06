@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.git
+docs
+.impeccable
+*.log
+# Licensed web fonts must not be published in the deployed app.
+client/public/fonts/*.woff2
+client/public/fonts/*.woff

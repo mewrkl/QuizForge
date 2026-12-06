@@ -1,6 +1,6 @@
 ﻿// Gemini API integration (Google AI Studio).
 // The system instruction, JSON schema, parameters and safety settings below
-// mirror the configuration set up in Google AI Studio (see docs/REPORT.md).
+// mirror the configuration set up in Google AI Studio (see docs/documentation-draft.md).
 import { readFileSync } from 'node:fs';
 import { GoogleGenAI, HarmCategory, HarmBlockThreshold, ThinkingLevel } from '@google/genai';
 

@@ -6,12 +6,21 @@ import { streamQuiz, MODEL } from './gemini.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
+// Behind one proxy (Cloud Run / Render), req.ip is the visitor's address.
+app.set('trust proxy', 1);
 
 const MAX_NOTES_CHARS = 20000;
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_MIME = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
 const DIFFICULTIES = ['easy', 'medium', 'hard', 'mixed'];
 const MAX_AVOID = 30;
+
+// Abuse limits for the public demo: each quiz is a paid Gemini call made with the
+// server's key, so cap requests per visitor and per day. In-memory counters are
+// enough because the demo runs as a single server instance.
+const PER_IP_LIMIT = Number(process.env.RATE_LIMIT_PER_IP) || 10;    // quizzes per window
+const PER_IP_WINDOW_MS = 10 * 60 * 1000;                              // 10 minutes
+const DAILY_LIMIT = Number(process.env.RATE_LIMIT_DAILY) || 300;      // quizzes per day, all visitors
 
 // Base64 makes files ~33% larger, so allow more than MAX_FILE_BYTES.
 app.use(express.json({ limit: '15mb' }));
@@ -46,10 +55,35 @@ function validate(body) {
   return { value: { notes, file, numQuestions: n, difficulty, avoid } };
 }
 
+const ipHits = new Map(); // ip -> timestamps of recent quizzes
+let day = new Date().toDateString();
+let dayCount = 0;
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  if (new Date(now).toDateString() !== day) {
+    day = new Date(now).toDateString();
+    dayCount = 0;
+    ipHits.clear();
+  }
+  if (dayCount >= DAILY_LIMIT) return 'QuizForge has reached its daily limit for the demo. Please try again tomorrow.';
+  const recent = (ipHits.get(ip) ?? []).filter((t) => now - t < PER_IP_WINDOW_MS);
+  if (recent.length >= PER_IP_LIMIT) {
+    ipHits.set(ip, recent);
+    return 'You have made a lot of quizzes in a short time. Wait a few minutes and try again.';
+  }
+  recent.push(now);
+  ipHits.set(ip, recent);
+  dayCount += 1;
+  return null;
+}
+
 // Streams the model's JSON output as plain text so the UI can show it live.
 app.post('/api/quiz', async (req, res) => {
   const { error, value } = validate(req.body);
   if (error) return res.status(400).json({ error });
+  const limited = checkRateLimit(req.ip);
+  if (limited) return res.status(429).json({ error: limited });
 
   let started = false;
   try {
