@@ -5,7 +5,7 @@ Built for **SDG 4: Quality Education** · Powered by **Google AI Studio (Gemini 
 
 Students paste their notes, take a photo of handwritten notes or the whiteboard, or upload PDF slides. Gemini returns a multiple-choice quiz with step-by-step explanations and a reason why each wrong choice is wrong. The student answers one question at a time with instant feedback, then can retry only the questions they missed.
 
-- Live demo: _add your deployed URL here_
+- Live demo: https://quiz-forge-nu-tawny.vercel.app
 - Video walkthrough: _add your video link here_
 - SDLC & AI Studio Prompt Engineering Report: [`docs/QuizForge-SDLC-Report.pdf`](docs/QuizForge-SDLC-Report.pdf) (source: [`docs/documentation-draft.md`](docs/documentation-draft.md))
 - AI Studio prompt log: [`docs/ai-studio-log/`](docs/ai-studio-log/)

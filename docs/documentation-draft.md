@@ -19,7 +19,7 @@ Table 1. Project overview
 | AI Engine | Google AI Studio, Gemini API through the @google/genai Node.js SDK (model: gemini-3.5-flash-lite) |
 | Google AI Studio App | https://aistudio.google.com/apps/c053c54c-b37a-4e0b-a5de-b1a53a70ecbc |
 | Repository Link | https://github.com/mewrkl/QuizForge |
-| Live App / Demo Build URL | [LIVE DEMO URL] |
+| Live App / Demo Build URL | https://quiz-forge-nu-tawny.vercel.app |
 | Video Walkthrough & Technical Defense Link (5–7 Minutes) | [VIDEO LINK] |
 
 ## Section 1: Executive Summary & Project Deliverables Checklist
